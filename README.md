@@ -66,10 +66,19 @@ Run `python -m scamgraph campaigns`:
 - Each claim cites evidence. Wording is "likely the same operation" with a confidence, never "fraud" or "guilty".
 - Page content is treated as data only.
 
+## Web interface (bonus)
+
+```
+python -m scamgraph ui          # opens http://127.0.0.1:8765, standard library only, works offline
+python -m scamgraph explore     # just the graph explorer as one HTML file in out/
+```
+
+Tabs: graph explorer (Part A), campaigns with the score (Part B), case file downloads (Part C), Business Kundli lookup (Part D), and Add data. Add data takes a JSON or CSV file of new domains (same columns as `world/indicators.json`, `domain` and `registered` required), checks every row, and the graph, campaigns, case files and Kundli use it straight away. Added rows are saved to `out/user_domains.json`; the original world files are never changed and "Remove added data" restores them. The accuracy score covers the original world only, because new data has no answer key.
+
 ## Layout
 ```
 world/        generators, indicators.json and businesses.json (tool input), answer_key.json and businesses_key.json (never read by the tool)
-scamgraph/    graph.py (A), cluster.py (B), casefile.py (C), kundli.py (D), __main__.py (CLI)
+scamgraph/    graph.py (A), cluster.py (B), casefile.py (C), kundli.py (D), ingest.py, explorer.py, ui.py, __main__.py (CLI)
 tests/        unit tests
 out/          case files (PDF, JSON, takedown draft) created when you run the demo
 ```
