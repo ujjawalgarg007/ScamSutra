@@ -33,10 +33,12 @@ HUB_DEGREE = {"ip": 6, "kit_hash": 6, "upi": 10, "cert_fp": 14, "phone": 14, "tr
 
 
 class World:
-    def __init__(self, path=WORLD):
+    def __init__(self, path=WORLD, extra=None):
         with open(path) as f:
             self.data = json.load(f)
         self.domains = {d["domain"]: d for d in self.data["domains"]}
+        for d in extra or []:   # user-added domains (web interface upload), same format
+            self.domains[d["domain"]] = d
         self.users = defaultdict(set)  # (field, value) -> domains
         for d in self.domains.values():
             for k in FIELDS:
