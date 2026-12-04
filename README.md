@@ -59,5 +59,9 @@ Run `python -m scamgraph campaigns`:
 world/        generator, indicators.json (tool input), answer_key.json (never read by the tool)
 scamgraph/    graph.py (A), cluster.py (B), casefile.py (C), __main__.py (CLI)
 tests/        unit tests
-out/          sample case file produced by the demo
+out/          case files (PDF, JSON, takedown draft) created when you run the demo
 ```
+
+## Who built what
+- Stuti: Part A pivot engine, Part B clustering and scoring, CLI, tests, README.
+- Ujjwal: world generator and data, answer key, Part C case file.
