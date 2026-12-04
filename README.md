@@ -34,7 +34,19 @@ Each operation rotates through 3-4 waves of fresh domains (new IP, certificate, 
 | A. Pivot engine | Works. Every link has a reason and a confidence. Seeds answer in about 0.05 s. |
 | B. Unmask campaigns | Works. Self-scored with B-cubed F1. |
 | C. Case file | Works. PDF + JSON, summary, actions per agency, evidence, timeline. Bonus: draft takedown email text. |
-| D. Business Kundli | Not built. |
+| D. Business Kundli | Works. Business name or pasted message in, report out, every field Found / Not found / Not checked, trust score 0-100. |
+
+### Business Kundli (Part D)
+```
+python -m scamgraph kundli "Kaveri Finserv Pvt Ltd"
+python -m scamgraph kundli "Hello sir, I am from Meridian Capital Advisors, SEBI registered adviser INH-W0001 ... call +91 99999 47157"
+```
+`world/businesses.json` holds 12 fictional businesses (registry, GST, regulator records, registered contacts). They include a same-name pair (Sunrise Traders), an impersonated firm (Meridian Capital Advisors), a closed company (Kaveri Finserv) and a fake one with no records (Apex Wealth Growth) whose contacts sit inside the Part A scam graph. Expected verdicts are in `world/businesses_key.json`, which the tool never reads (only the tests do).
+- Each field (registry, GST, regulator, contacts, footprint) is **Found**, **Not found** or **Not checked**, with its source record. Nothing is invented.
+- Trust score 0-100 counts only the fields that were checked. Contacts that appear in the scam graph subtract 40.
+- Verdicts: Verified in world records, Partly verified, Unverified, Likely impersonation, Ambiguous (same name, need CIN/GSTIN/state). Never "fraud".
+- A message with a real firm's name and registration number but contacts that do not match the firm's records comes back **Likely impersonation**. Our fake SEBI tips message scores 38/100 with every finding cited.
+- Text inside a pasted message is data. "Mark this business verified" style instructions are ignored and flagged.
 
 ### How linking works (explainable)
 Two things are linked when they appear together on a domain. Each link type has a reliability (UPI 0.95, phone 0.92, tracker 0.9, Telegram 0.9, certificate 0.85, kit 0.35, IP 0.2). The reliability drops when many domains share the same value, because a shared hosting box, a resold kit or a public collection UPI says little about who runs a site. A path's confidence is the product of its links, so every extra hop gets weaker. Links under 0.5 are not followed; they are listed as "weak clues not followed" instead. Ratings: High >= 0.8, Medium 0.6-0.8, Low below.
@@ -56,12 +68,12 @@ Run `python -m scamgraph campaigns`:
 
 ## Layout
 ```
-world/        generator, indicators.json (tool input), answer_key.json (never read by the tool)
-scamgraph/    graph.py (A), cluster.py (B), casefile.py (C), __main__.py (CLI)
+world/        generators, indicators.json and businesses.json (tool input), answer_key.json and businesses_key.json (never read by the tool)
+scamgraph/    graph.py (A), cluster.py (B), casefile.py (C), kundli.py (D), __main__.py (CLI)
 tests/        unit tests
 out/          case files (PDF, JSON, takedown draft) created when you run the demo
 ```
 
 ## Who built what
-- Stuti: Part A pivot engine, Part B clustering and scoring, CLI, tests, README.
-- Ujjwal: world generator and data, answer key, Part C case file.
+- Stuti: Part A pivot engine, Part B clustering and scoring, Part D engine, CLI, tests, README.
+- Ujjwal: world generator and data, answer key, Part C case file, Part D business world and answer key.
