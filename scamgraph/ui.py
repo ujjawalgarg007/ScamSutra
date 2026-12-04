@@ -20,6 +20,7 @@ from . import explorer as X
 from . import ingest as I
 
 OUT = I.OUT
+READONLY = os.environ.get("SCAMGRAPH_READONLY") == "1"   # public demo: no uploads, no reset
 
 
 class App:
@@ -57,7 +58,8 @@ class App:
 
     def status(self):
         return {"domains": len(self.w.domains), "extra": len(self.extra), "campaigns": len(self.camps),
-                "version": self.version}
+                "version": self.version,
+                "ai": bool(os.environ.get("GEMINI_API_KEY")), "readonly": READONLY}
 
     def campaigns(self):
         rows = []
@@ -170,11 +172,13 @@ function tab(t){document.querySelectorAll("nav button,section").forEach(e=>e.cla
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));
 const h0=location.hash.slice(1);if(["camps","case","kundli","data"].includes(h0))tab(h0);
 async function refresh(){
-  const st=await j("/api/status");$("stat").textContent=st.domains+" domains"+(st.extra?" ("+st.extra+" added)":"")+" · "+st.campaigns+" campaigns";
+  const st=await j("/api/status");$("stat").textContent=(st.ai?"AI explainer on · ":"")+st.domains+" domains"+(st.extra?" ("+st.extra+" added)":"")+" · "+st.campaigns+" campaigns";
   const d=await j("/api/campaigns"),s=d.score,mx=Math.max(...d.campaigns.map(c=>c.domains));
   $("campbody").innerHTML=`<div class="cards"><div class="card"><b>${d.campaigns.length}</b><span>campaigns found</span></div><div class="card"><b>${s.precision.toFixed(3)}</b><span>precision</span></div><div class="card"><b>${s.recall.toFixed(3)}</b><span>recall</span></div><div class="card"><b>${s.f1.toFixed(3)}</b><span>F1 over ${s.elements} indicators</span></div></div>`+
-  `<div class="panel"><table><tr><th>Campaign</th><th>Domains</th><th>Live</th><th>Registered</th><th>Sample</th><th></th></tr>`+d.campaigns.map(c=>`<tr><td><span class="dot" style="background:${PAL[c.id%8]}"></span>Cluster ${c.id}</td><td>${c.domains}<span class="bar"><i style="width:${c.domains/mx*100}%;background:${PAL[c.id%8]}"></i></span></td><td>${c.live}</td><td>${esc(c.first)} to ${esc(c.last)}</td><td>${esc(c.sample)}</td><td><a data-g="${esc(c.sample)}">graph</a> &nbsp; <a data-c="${esc(c.sample)}">case file</a></td></tr>`).join("")+`</table></div>`+
+  `<div class="panel"><table><tr><th>Campaign</th><th>Domains</th><th>Live</th><th>Registered</th><th>Sample</th><th></th></tr>`+d.campaigns.map(c=>`<tr><td><span class="dot" style="background:${PAL[c.id%8]}"></span>Cluster ${c.id}</td><td>${c.domains}<span class="bar"><i style="width:${c.domains/mx*100}%;background:${PAL[c.id%8]}"></i></span></td><td>${c.live}</td><td>${esc(c.first)} to ${esc(c.last)}</td><td>${esc(c.sample)}</td><td><a data-g="${esc(c.sample)}">graph</a> &nbsp; <a data-c="${esc(c.sample)}">case file</a> &nbsp; <a data-x="${c.id}">explain</a></td></tr><tr class="xrow" id="x${c.id}" style="display:none"><td colspan="6" class="mute"></td></tr>`).join("")+`</table></div>`+
   `<p class="sub" style="margin-top:14px">Known weakness: the e-challan campaign splits into 2 clusters (3 and 4), so recall is below 1. We say so in the README instead of tuning it away.${d.extra?" The score covers the original world only.":""}</p>`;
+  document.querySelectorAll("[data-x]").forEach(a=>a.onclick=async()=>{const r=$("x"+a.dataset.x),c=r.firstChild;r.style.display="table-row";c.textContent="Explaining...";
+    const d=await j("/api/explain?kind=campaign&id="+a.dataset.x);c.innerHTML=d.error?esc(d.error):"<b>"+(d.source==="ai"?"AI explanation: ":"Explanation: ")+"</b>"+esc(d.text)+(d.note?" <i>("+esc(d.note)+")</i>":"")});
   document.querySelectorAll("[data-g]").forEach(a=>a.onclick=()=>{$("fr").src="/explorer#seed="+encodeURIComponent(a.dataset.g);tab("graph")});
   document.querySelectorAll("[data-c]").forEach(a=>a.onclick=()=>{$("cseed").value=a.dataset.c;tab("case");mk()});
   $("seeds").innerHTML=(await j("/api/seeds")).map(v=>`<option value="${esc(v)}">`).join("");
@@ -235,7 +239,9 @@ def make_handler(app):
             u = urlparse(self.path)
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                if u.path == "/api/ingest":
+                if READONLY and u.path in ("/api/ingest", "/api/reset"):
+                    self._json({"error": "Adding data is switched off on the public demo. Run the tool on your own computer to add data."})
+                elif u.path == "/api/ingest":
                     if n > I.MAX_BYTES:
                         self._json({"error": "File too large (limit 5 MB)."})
                         return
@@ -257,6 +263,9 @@ def make_handler(app):
             try:
                 if u.path == "/":
                     self._send(200, PAGE, "text/html; charset=utf-8")
+                elif u.path == "/api/explain":
+                    from .explain import explain
+                    self._json(explain(app, q))
                 elif u.path == "/api/status":
                     self._json(app.status())
                 elif u.path.split("?")[0] == "/explorer":
@@ -286,15 +295,20 @@ def make_handler(app):
                     self.wfile.write(data)
                 else:
                     self._send(404, "not found", "text/plain")
+            except (BrokenPipeError, ConnectionResetError):
+                pass   # the browser closed the connection
             except Exception as e:  # keep the server alive, show the error
-                self._send(500, json.dumps({"error": "%s: %s" % (type(e).__name__, e)}), "application/json")
+                try:
+                    self._send(500, json.dumps({"error": "%s: %s" % (type(e).__name__, e)}), "application/json")
+                except OSError:
+                    pass
     return H
 
 
-def serve(port=8765, open_browser=True):
+def serve(port=8765, open_browser=True, host="127.0.0.1"):
     app = App()
-    srv = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
-    url = "http://127.0.0.1:%d" % port
+    srv = ThreadingHTTPServer((host, port), make_handler(app))
+    url = "http://%s:%d" % ("127.0.0.1" if host == "0.0.0.0" else host, port)
     print("Scam Graph UI running at %s  (Ctrl+C to stop)" % url)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
