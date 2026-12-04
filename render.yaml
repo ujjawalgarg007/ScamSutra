@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: scam-graph
+    runtime: python
+    plan: free
+    buildCommand: "echo no dependencies"
+    startCommand: python -m scamgraph ui --host 0.0.0.0 --no-browser
+    envVars:
+      - key: SCAMGRAPH_READONLY
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false
