@@ -129,13 +129,14 @@ text{pointer-events:none;font-size:10px;fill:#2b3446}
 <div id="main"><svg id="svg"></svg><div id="panel"></div></div>
 <script>
 const D = /*DATA*/;
+const EXQ=location.hash.match(/ex=(link|campaign)/);
 const PAL=["#1f77b4","#e8710a","#2ca02c","#c2185b","#7b3fb5","#0097a7","#8d6e63","#d4a017"];
 const GREY="#aab2c0";
 const SHORT=D.kinds;
 const $=id=>document.getElementById(id);
 const col=c=>c==null?GREY:PAL[c%PAL.length];
 const kindOf=v=>D.nodes[v]?D.nodes[v].k:"?";
-let seed=null,sel=null,showWeak=true,G=null;
+let seed=null,sel=null,showWeak=true,G=null,lastEx=null;
 
 // sidebar
 const all=Object.keys(D.nodes).sort();
@@ -209,13 +210,23 @@ function panel(){
     else pathTo(sel).forEach(x=>{h+=`<div class="hop"><b>${x.parent}</b> &rarr; <b>${x.id}</b><br>${x.reason}<br><span class="kv">link confidence ${x.link}</span></div>`;});
     h+=`<div class="kv">Confidence is the product of the link confidences, so every extra step is weaker.</div>`;
   }else if(sel===seed){h+=`<h2>This is the seed</h2><div class="kv">${P.rel.length} connected indicators at confidence 0.5 or more. ${P.weak_total} weak clue(s) were not followed.</div>`;}
+  if(location.protocol.startsWith("http")){h+=`<div style="margin-top:8px"><button class="pri" onclick="explain('link')">Explain this link</button>`+(n.c!=null?` <button onclick="explain('campaign')">Explain this campaign</button>`:"")+`<div id="exbox" class="hi" style="display:none"></div></div>`;}
   h+=`<div style="margin-top:8px"><button onclick="setSeed(sel)">Use as seed</button> <button onclick="showWeak=!showWeak;draw()">${showWeak?"Hide":"Show"} weak clues</button></div>`;
   h+=`<h2>Case file for seed</h2><div class="kv"><b>${S.domains}</b> domains tied to <code>${seed}</code>, <b>${S.live}</b> live${S.first?", registered "+S.first+" to "+S.last:""}.<br>Who acts: registrars (suspend live domains), bank/UPI provider (freeze UPI IDs), telecom (block numbers), police via 1930 / cybercrime.gov.in.<br>Full PDF + JSON: <code>python -m scamgraph casefile ${seed}</code></div>`;
   $("panel").innerHTML=h;
+  if(lastEx&&lastEx.sel===sel&&$("exbox")){$("exbox").style.display="block";$("exbox").innerHTML=lastEx.html}
 }
+async function explain(kind){const b=$("exbox");b.style.display="block";b.textContent="Explaining...";
+  const n=D.nodes[sel]||{};
+  const u=kind==="link"?"/api/explain?kind=link&seed="+encodeURIComponent(seed)+"&target="+encodeURIComponent(sel):"/api/explain?kind=campaign&id="+n.c;
+  try{const d=await (await fetch(u)).json();if(d.error){b.textContent=d.error;return}
+   b.innerHTML="<b>"+(d.source==="ai"?"AI explanation":"Explanation")+"</b><br>"+esc(d.text)+(d.note?'<div class="kv" style="margin-top:6px">'+esc(d.note)+"</div>":"");lastEx={sel:sel,html:b.innerHTML};
+  }catch(e){b.textContent="Could not load the explanation."}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 const m=location.hash.match(/seed=([^&]+)(?:&sel=([^&]+))?/);
 const first=m&&D.pivots[decodeURIComponent(m[1])]?decodeURIComponent(m[1]):D.camps[0].sample;
 setSeed(first,m&&m[2]?decodeURIComponent(m[2]):undefined);
 window.onresize=draw;
+if(EXQ&&$("exbox"))explain(EXQ[1]);
 </script></body></html>
 '''
