@@ -23,13 +23,14 @@ def main(argv=None):
     ex = sub.add_parser("explore", help="Bonus: write an interactive graph explorer (offline HTML)")
     ex.add_argument("--out", default=os.path.join(ROOT, "out"))
     u = sub.add_parser("ui", help="Web interface for all parts (opens in your browser)")
-    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8765)))
     u.add_argument("--no-browser", action="store_true")
+    u.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to host it (public demo)")
     sub.add_parser("demo", help="Run A, B and C end to end")
     a = ap.parse_args(argv)
     if a.cmd == "ui":
         from .ui import serve
-        serve(a.port, not a.no_browser)
+        serve(a.port, not a.no_browser, a.host)
         return
     w = World()
     if a.cmd == "pivot":
