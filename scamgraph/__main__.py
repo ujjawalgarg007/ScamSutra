@@ -17,6 +17,9 @@ def main(argv=None):
     c = sub.add_parser("casefile", help="Part C: write PDF + JSON case file for a seed")
     c.add_argument("seed")
     c.add_argument("--out", default=os.path.join(ROOT, "out"))
+    k = sub.add_parser("kundli", help="Part D: business name or pasted message in, verified report out")
+    k.add_argument("text")
+    k.add_argument("--json", action="store_true")
     sub.add_parser("demo", help="Run A, B and C end to end")
     a = ap.parse_args(argv)
     w = World()
@@ -28,6 +31,10 @@ def main(argv=None):
             print_pivot(r)
     elif a.cmd == "campaigns":
         run_campaigns(w)
+    elif a.cmd == "kundli":
+        from .kundli import Kundli, render
+        res = Kundli().check(a.text)
+        print(json.dumps(res, indent=1) if a.json else render(res))
     elif a.cmd == "casefile":
         from .casefile import build
         print(build(w, a.seed, a.out))
