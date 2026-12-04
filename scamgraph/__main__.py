@@ -20,8 +20,17 @@ def main(argv=None):
     k = sub.add_parser("kundli", help="Part D: business name or pasted message in, verified report out")
     k.add_argument("text")
     k.add_argument("--json", action="store_true")
+    ex = sub.add_parser("explore", help="Bonus: write an interactive graph explorer (offline HTML)")
+    ex.add_argument("--out", default=os.path.join(ROOT, "out"))
+    u = sub.add_parser("ui", help="Web interface for all parts (opens in your browser)")
+    u.add_argument("--port", type=int, default=8765)
+    u.add_argument("--no-browser", action="store_true")
     sub.add_parser("demo", help="Run A, B and C end to end")
     a = ap.parse_args(argv)
+    if a.cmd == "ui":
+        from .ui import serve
+        serve(a.port, not a.no_browser)
+        return
     w = World()
     if a.cmd == "pivot":
         r = pivot(w, a.seed)
@@ -31,6 +40,9 @@ def main(argv=None):
             print_pivot(r)
     elif a.cmd == "campaigns":
         run_campaigns(w)
+    elif a.cmd == "explore":
+        from .explorer import build
+        print(build(a.out))
     elif a.cmd == "kundli":
         from .kundli import Kundli, render
         res = Kundli().check(a.text)
