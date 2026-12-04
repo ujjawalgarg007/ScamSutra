@@ -122,8 +122,8 @@ textarea{width:min(760px,100%);height:120px;display:block}input[type=text]{width
 .btn:hover{background:#a02f19}.btn.ghost{background:transparent;color:var(--ink);border:1px solid #cfc8b6}.btn.ghost:hover{background:#efe9db}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .chips{margin:12px 0 22px;color:var(--mute);font-size:12.5px}.chips a{display:inline-block;margin:0 6px 6px 0;padding:4px 11px;border:1px solid var(--line);border-radius:20px;background:var(--card);font-weight:400;color:var(--ink)}.chips a:hover{border-color:var(--red);text-decoration:none}
-.dl{display:inline-flex;gap:8px;align-items:center;margin:0 10px 10px 0;padding:11px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-weight:600}
-.dl:hover{border-color:var(--red);text-decoration:none}.dl small{font-weight:400;color:var(--mute)}
+.dl{display:inline-flex;gap:8px;align-items:center;margin:0 10px 10px 0;padding:11px 18px;background:var(--red);border:1px solid var(--red);border-radius:10px;color:#fff;font-weight:600;cursor:pointer}
+.dl:hover{background:#9a2d18;text-decoration:none}.dl small{font-weight:400;color:#f3d9d2}
 .ok{color:var(--green)}.err{color:var(--red)}
 .vd{display:inline-block;padding:5px 14px;border-radius:20px;font-weight:700;color:#fff;font-size:13px}
 .v-ok{background:var(--green)}.v-part{background:var(--amber)}.v-bad{background:var(--red)}.v-amb{background:#5b6577}
@@ -187,7 +187,7 @@ refresh();
 async function mk(){const s=$("cseed").value.trim();if(!s)return;$("casebody").textContent="Working...";const d=await j("/api/casefile?seed="+encodeURIComponent(s));
  if(d.error){$("casebody").innerHTML='<p class="err">'+esc(d.error)+'</p>';return}
  const nm={pdf:["PDF report","for the case"],json:["JSON","machine readable"],txt:["Takedown draft","email to the registrar"]};
- $("casebody").innerHTML='<p class="ok"><b>Done.</b> '+esc(d.message)+'</p>'+d.files.map(f=>{const e=f.split(".").pop();return `<a class="dl" href="/download/${encodeURIComponent(f)}">${nm[e][0]} <small>${nm[e][1]}</small></a>`}).join("")+'<p class="mute">Also saved in the <code>out</code> folder.</p>';}
+ $("casebody").innerHTML='<p class="ok"><b>Ready. Download below.</b> '+esc(((d.message.match(/\(([^)]*)\)/)||[])[1])||"")+'</p>'+d.files.map(f=>{const e=f.split(".").pop();return `<a class="dl" download href="/download/${encodeURIComponent(f)}">&#8681; Download ${nm[e][0]} <small>${nm[e][1]}</small></a>`}).join("")+(/^(localhost|127\.|\[::1\])/.test(location.hostname)?'<p class="mute">Also saved in the <code>out</code> folder.</p>':'');}
 $("cgo").onclick=mk;$("cseed").onkeydown=e=>{if(e.key==="Enter")mk()};
 document.querySelectorAll("[data-s]").forEach(a=>a.onclick=()=>{$("cseed").value=a.dataset.s;mk()});
 const vcls=v=>/impersonation/i.test(v)?"v-bad":/^verified/i.test(v)?"v-ok":/partly/i.test(v)?"v-part":"v-amb";
