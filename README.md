@@ -75,6 +75,8 @@ python -m scamgraph explore     # just the graph explorer as one HTML file in ou
 
 Tabs: graph explorer (Part A), campaigns with the score (Part B), case file downloads (Part C), Business Kundli lookup (Part D), and Add data. Add data takes a JSON or CSV file of new domains (same columns as `world/indicators.json`, `domain` and `registered` required), checks every row, and the graph, campaigns, case files and Kundli use it straight away. Added rows are saved to `out/user_domains.json`; the original world files are never changed and "Remove added data" restores them. The accuracy score covers the original world only, because new data has no answer key.
 
+The Explain button (graph panel and campaigns table) gives a plain-language reason for a link or a campaign. It works offline from the tool's own data. If the environment variable `GEMINI_API_KEY` is set, the same facts are sent to Gemini to be reworded in simple English; the model is told to use only those facts, and without a key (or if the call fails) you get the built-in explanation and a note saying so. The key is never stored in the repo. To host the interface (Render, AWS), see `DEPLOY.md`; set `SCAMGRAPH_READONLY=1` on a public site so visitors cannot upload data.
+
 ## Layout
 ```
 world/        generators, indicators.json and businesses.json (tool input), answer_key.json and businesses_key.json (never read by the tool)
