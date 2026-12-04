@@ -1,0 +1,297 @@
+{
+ "note": "Fictional businesses only. IDs are made up.",
+ "businesses": [
+  {
+   "id": "biz-01",
+   "name": "Meridian Capital Advisors Pvt Ltd",
+   "kind": "company",
+   "state": "Delhi",
+   "registry": {
+    "id": "U00001DL2015PTC000001",
+    "status": "active"
+   },
+   "gst": {
+    "id": "07AAAAA0001A1Z1",
+    "status": "active"
+   },
+   "regulator": {
+    "body": "SEBI",
+    "category": "Investment Adviser",
+    "reg_no": "INH-W0001",
+    "status": "valid"
+   },
+   "domains": [
+    "meridian-capital.example"
+   ],
+   "phones": [
+    "+91 99990 11001"
+   ],
+   "upi": [
+    "meridian@fakebank"
+   ],
+   "note": "real firm in this world; gets impersonated"
+  },
+  {
+   "id": "biz-02",
+   "name": "Sunrise Traders Pvt Ltd",
+   "kind": "company",
+   "state": "Maharashtra",
+   "registry": {
+    "id": "U00002MH2012PTC000002",
+    "status": "active"
+   },
+   "gst": {
+    "id": "27AAAAA0002A1Z2",
+    "status": "active"
+   },
+   "regulator": null,
+   "domains": [
+    "sunrise-traders.example"
+   ],
+   "phones": [
+    "+91 99990 11002"
+   ],
+   "upi": [],
+   "note": "same-name pair, A"
+  },
+  {
+   "id": "biz-03",
+   "name": "Sunrise Traders",
+   "kind": "proprietorship",
+   "state": "Karnataka",
+   "registry": null,
+   "gst": {
+    "id": "29AAAAA0003A1Z3",
+    "status": "active"
+   },
+   "regulator": null,
+   "domains": [
+    "sunrisetraders-blr.example"
+   ],
+   "phones": [
+    "+91 99990 11003"
+   ],
+   "upi": [],
+   "note": "same-name pair, B"
+  },
+  {
+   "id": "biz-04",
+   "name": "Kaveri Finserv Pvt Ltd",
+   "kind": "company",
+   "state": "Tamil Nadu",
+   "registry": {
+    "id": "U00004TN2010PTC000004",
+    "status": "struck off (2025-03-31)"
+   },
+   "gst": {
+    "id": "33AAAAA0004A1Z4",
+    "status": "cancelled"
+   },
+   "regulator": {
+    "body": "RBI",
+    "category": "NBFC",
+    "reg_no": "N-W0002",
+    "status": "cancelled"
+   },
+   "domains": [
+    "kaveri-finserv.example"
+   ],
+   "phones": [
+    "+91 99990 11004"
+   ],
+   "upi": [],
+   "note": "closed company"
+  },
+  {
+   "id": "biz-05",
+   "name": "Apex Wealth Growth Ltd",
+   "kind": "none",
+   "state": null,
+   "registry": null,
+   "gst": null,
+   "regulator": null,
+   "domains": [
+    "taskearn-gov277.example"
+   ],
+   "phones": [
+    "+91 99999 47157"
+   ],
+   "upi": [
+    "taskea2049@fakebank"
+   ],
+   "note": "fake: no records anywhere; contacts sit in the scam world"
+  },
+  {
+   "id": "biz-06",
+   "name": "Bharat Parcel Express Pvt Ltd",
+   "kind": "company",
+   "state": "Gujarat",
+   "registry": {
+    "id": "U00006GJ2018PTC000006",
+    "status": "active"
+   },
+   "gst": {
+    "id": "24AAAAA0006A1Z6",
+    "status": "active"
+   },
+   "regulator": null,
+   "domains": [
+    "bharat-parcel.example"
+   ],
+   "phones": [
+    "+91 99990 11006"
+   ],
+   "upi": [],
+   "note": "real courier"
+  },
+  {
+   "id": "biz-07",
+   "name": "Gangotri Organics LLP",
+   "kind": "llp",
+   "state": "Uttarakhand",
+   "registry": {
+    "id": "AAA-0007",
+    "status": "active"
+   },
+   "gst": {
+    "id": "05AAAAA0007A1Z7",
+    "status": "active"
+   },
+   "regulator": null,
+   "domains": [
+    "gangotri-organics.example"
+   ],
+   "phones": [
+    "+91 99990 11007"
+   ],
+   "upi": [],
+   "note": ""
+  },
+  {
+   "id": "biz-08",
+   "name": "Saraswati Micro Finance Ltd",
+   "kind": "company",
+   "state": "Bihar",
+   "registry": {
+    "id": "U00008BR2014PLC000008",
+    "status": "active"
+   },
+   "gst": {
+    "id": "10AAAAA0008A1Z8",
+    "status": "active"
+   },
+   "regulator": {
+    "body": "RBI",
+    "category": "NBFC-MFI",
+    "reg_no": "N-W0003",
+    "status": "valid"
+   },
+   "domains": [
+    "saraswati-mf.example"
+   ],
+   "phones": [
+    "+91 99990 11008"
+   ],
+   "upi": [
+    "saraswatimf@fakebank"
+   ],
+   "note": ""
+  },
+  {
+   "id": "biz-09",
+   "name": "Neelkanth Logistics Pvt Ltd",
+   "kind": "company",
+   "state": "Rajasthan",
+   "registry": {
+    "id": "U00009RJ2016PTC000009",
+    "status": "active"
+   },
+   "gst": {
+    "id": "08AAAAA0009A1Z9",
+    "status": "suspended"
+   },
+   "regulator": null,
+   "domains": [
+    "neelkanth-logistics.example"
+   ],
+   "phones": [
+    "+91 99990 11009"
+   ],
+   "upi": [],
+   "note": "GST suspended"
+  },
+  {
+   "id": "biz-10",
+   "name": "Orbit Digital Lending Pvt Ltd",
+   "kind": "company",
+   "state": "Telangana",
+   "registry": {
+    "id": "U00010TG2021PTC000010",
+    "status": "active"
+   },
+   "gst": {
+    "id": "36AAAAA0010A1ZA",
+    "status": "active"
+   },
+   "regulator": null,
+   "domains": [
+    "orbit-lending.example"
+   ],
+   "phones": [
+    "+91 99990 11010"
+   ],
+   "upi": [],
+   "note": "company is real, but no RBI record exists for it"
+  },
+  {
+   "id": "biz-11",
+   "name": "Himalaya Tutors Co-operative Society",
+   "kind": "society",
+   "state": "Himachal Pradesh",
+   "registry": {
+    "id": "HP-COOP-0011",
+    "status": "active"
+   },
+   "gst": null,
+   "regulator": null,
+   "domains": [
+    "himalaya-tutors.example"
+   ],
+   "phones": [
+    "+91 99990 11011"
+   ],
+   "upi": [],
+   "note": "no GST (small society)"
+  },
+  {
+   "id": "biz-12",
+   "name": "TrueNorth Securities Ltd",
+   "kind": "company",
+   "state": "Delhi",
+   "registry": {
+    "id": "U00012DL2009PLC000012",
+    "status": "active"
+   },
+   "gst": {
+    "id": "07AAAAA0012A1ZC",
+    "status": "active"
+   },
+   "regulator": {
+    "body": "SEBI",
+    "category": "Stock Broker",
+    "reg_no": "INZ-W0004",
+    "status": "valid"
+   },
+   "domains": [
+    "truenorth-sec.example"
+   ],
+   "phones": [
+    "+91 99990 11012"
+   ],
+   "upi": [
+    "truenorth@fakebank"
+   ],
+   "note": ""
+  }
+ ]
+}
